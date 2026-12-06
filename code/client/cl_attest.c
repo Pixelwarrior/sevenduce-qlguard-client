@@ -665,7 +665,10 @@ void CL_AttestChallenge(const char *raw_command) {
     int64_t now;
     qboolean same_session, replay_ready = qfalse;
     if (!qlg2.initialized || clc.demoplaying || clc.state < CA_CONNECTED) return;
-    if (!QLG2_ParseChallenge(raw_command, QLGUARD_PINNED_REPOSITORY_ID, &challenge)) return;
+    if (!QLG2_ParseChallenge(raw_command, QLGUARD_PINNED_REPOSITORY_ID, &challenge)) {
+        Com_Printf("^3QLGuard v2: rejected malformed attestation challenge\n");
+        return;
+    }
 
     Sys_MutexLock(qlg2.mutex);
     /* A duplicate of the accepted transcript must never create a late busy

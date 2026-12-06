@@ -81,7 +81,11 @@ client: qlg_attest_error 2 <session64> <nonce64> <manifest_id64> <release_id> <c
 Parsing requires exact token counts, single ASCII spaces, canonical lower-case
 hex, canonical decimal integers, canonical unpadded base64url, normalized safe
 paths, and the frozen size/count limits in `cl_attest_core.h`.  Protocol verbs
-are consumed by the engine before cgame sees them.  V1 replies are not emitted.
+are consumed by the engine before cgame sees them.  The deployed MinQLX native
+sender adds exactly one terminal LF transport delimiter; the client removes
+that delimiter before canonical parsing.  Every other trailing whitespace form
+(including CRLF, multiple LFs, tabs, or a space before LF) remains invalid.  V1
+replies are not emitted.
 
 ## Security boundary
 

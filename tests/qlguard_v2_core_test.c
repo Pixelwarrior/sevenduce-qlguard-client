@@ -380,6 +380,44 @@ static void test_wire_rejections(void) {
     }
 }
 
+static void test_live_challenge_framing(void) {
+    static const char repository[] =
+        "github:pixelwarrior/sevenduce-qlguard-client";
+    static const char live_command[] =
+        "qlg_attest_challenge 2 "
+        "512960d167edf9d87600d9c0e74be6b6408241b00f6707d5b725a100a5495f1f "
+        "595ab9ef6ab22673a4d14c979326eecc21ce80758a5e3f3d3a62ce2f6f5f5790 "
+        "d9e5497045483cd849404bc87bd36c0846200edd2b832b90a48afc31f457be35 "
+        "sevenduce-qlguard-v2-windows-x64-2 1 2,4,6,7 "
+        "https://raw.githubusercontent.com/pixelwarrior/sevenduce-qlguard-client/"
+        "main/releases/sevenduce-qlguard-v2-windows-x64-2/manifest.json";
+    qlg2_challenge_t challenge;
+    char framed[sizeof(live_command) + 3];
+
+    /* The deployed minqlx native hook frames server commands with exactly one
+       terminal LF.  The engine preserves that byte in the reliable command. */
+    snprintf(framed, sizeof(framed), "%s\n", live_command);
+    CHECK(QLG2_ParseChallenge(framed, repository, &challenge));
+    CHECK(challenge.counter == 1 && challenge.index_count == 4);
+    CHECK(challenge.indices[0] == 2 && challenge.indices[1] == 4 &&
+          challenge.indices[2] == 6 && challenge.indices[3] == 7);
+    CHECK(!strcmp(challenge.release_id,
+                  "sevenduce-qlguard-v2-windows-x64-2"));
+
+    /* Only the one-byte transport terminator is tolerated.  It must not turn
+       into general trailing-whitespace normalization. */
+    snprintf(framed, sizeof(framed), "%s\n\n", live_command);
+    CHECK(!QLG2_ParseChallenge(framed, repository, &challenge));
+    snprintf(framed, sizeof(framed), "%s\r\n", live_command);
+    CHECK(!QLG2_ParseChallenge(framed, repository, &challenge));
+    snprintf(framed, sizeof(framed), "%s\r", live_command);
+    CHECK(!QLG2_ParseChallenge(framed, repository, &challenge));
+    snprintf(framed, sizeof(framed), "%s\t", live_command);
+    CHECK(!QLG2_ParseChallenge(framed, repository, &challenge));
+    snprintf(framed, sizeof(framed), "%s \n", live_command);
+    CHECK(!QLG2_ParseChallenge(framed, repository, &challenge));
+}
+
 static void test_crypto_helpers(void) {
     unsigned char digest[32], out[8]; size_t decoded = 0; char hex[65];
     char embedded_nul[2] = {'A','\0'};
@@ -412,6 +450,7 @@ int main(void) {
     test_merkle_edges();
     test_parser_rejections();
     test_wire_rejections();
+    test_live_challenge_framing();
     test_throttle();
     if (failures) { fprintf(stderr, "%d QLGuard v2 test(s) failed\n", failures); return 1; }
     puts("QLGuard v2 core tests passed");

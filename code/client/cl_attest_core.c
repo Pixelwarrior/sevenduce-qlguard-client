@@ -525,6 +525,10 @@ static int QLG2_SplitExact(const char *raw, char tokens[][769], int max_tokens) 
     int count = 0;
     if (!raw) return 0;
     length = strlen(raw);
+    /* PyMinqlx_SendServerCommand frames the reliable command with one LF.
+       Treat that byte as transport framing, while keeping every other byte
+       subject to the strict canonical command grammar below. */
+    if (length && raw[length - 1] == '\n') --length;
     if (!length || length > QLG2_MAX_CHALLENGE || raw[0] == ' ' || raw[length - 1] == ' ') return 0;
     for (i = 0; i <= length; ++i) {
         if (i == length || raw[i] == ' ') {
