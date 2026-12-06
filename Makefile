@@ -2048,15 +2048,19 @@ $(B)/$(BASEGAME)/ui$(SHLIBNAME): $(Q3UIOBJ)
 	$(Q)$(CC) $(CFLAGS) $(SHLIBLDFLAGS) -o $@ $(Q3UIOBJ)
 
 IOBIN_PK3 = $(B)/$(BASEGAME)/iobin.pk3
+IOBIN_MENU_FILES = \
+  ui/qlguard/main.menu \
+  ui/qlguard/demo.menu
 GAME_SO_TARGETS = \
   $(B)/$(BASEGAME)/cgame$(SHLIBNAME) \
   $(B)/$(BASEGAME)/qagame$(SHLIBNAME) \
   $(B)/$(BASEGAME)/ui$(SHLIBNAME)
 
-$(IOBIN_PK3): $(GAME_SO_TARGETS)
+$(IOBIN_PK3): $(GAME_SO_TARGETS) $(IOBIN_MENU_FILES)
 	$(echo_cmd) "PK3 $@"
 	@rm -f $@
 	$(Q)cd $(B)/$(BASEGAME) && zip -j9 iobin.pk3 cgame$(SHLIBNAME) qagame$(SHLIBNAME) ui$(SHLIBNAME)
+	$(Q)zip -9 $@ $(IOBIN_MENU_FILES)
 
 $(B)/client/%.o: $(CDIR)/%.c
 	$(DO_CC)

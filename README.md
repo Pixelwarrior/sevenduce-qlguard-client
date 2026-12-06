@@ -112,14 +112,23 @@ The audited Windows x64 build and release procedure is documented in
 
 ## If your antivirus blocks it
 
-This project does not yet have a Windows Authenticode signature, so its
-reputation may be low and a browser or Microsoft Defender may warn about it.
 Download only from the canonical [Releases](https://github.com/pixelwarrior/sevenduce-qlguard-client/releases)
 page and verify the published SHA-256 checksums and QLGuard manifest before use.
 
-1. If your browser blocks the download, choose "Keep".
-2. If Windows shows "Windows protected your PC" when you open it, click "More info" and then "Run anyway".
-3. If Microsoft Defender removes it, open Windows Security, go to "Protection history", select the warning and choose "Restore". To prevent it from happening again, add the game folder as an exclusion in "Virus & threat protection".
+Do not disable antivirus protection, restore a quarantined file, bypass a
+SmartScreen warning, or add an exclusion. SmartScreen reputation warnings and
+Microsoft Defender malware detections are separate signals, and neither should
+be bypassed.
+
+If Microsoft Defender identifies or quarantines a threat, leave the file
+quarantined. Record the exact file SHA-256 and detection name shown in
+[Protection History](https://support.microsoft.com/windows/protection-history-in-the-windows-security-app-1186ca79-1b53-47d7-9a39-990aa3f8b65c),
+submit the file and detection to the official
+[Microsoft Security Intelligence file-submission portal](https://www.microsoft.com/en-us/wdsi/filesubmission),
+and report the same details in a project issue. Wait for Microsoft to return a
+clean determination for that exact SHA-256, or use a replacement build with a
+different SHA-256 that carries a valid trusted Authenticode signature and is
+not detected by up-to-date Microsoft Defender.
 
 ## Acknowledgements
 

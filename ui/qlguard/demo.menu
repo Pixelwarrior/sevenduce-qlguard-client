@@ -1,0 +1,24 @@
+// SPDX-License-Identifier: GPL-2.0-or-later
+// Minimal menu container for the C-implemented replay browser.
+// This file intentionally contains no Quake Live art or text assets.
+
+#include "ui/menudef.h"
+
+{
+    menuDef {
+        name "demo"
+        rect 0 0 640 480
+        fullScreen MENU_TRUE
+        popup
+        onOpen { uiScript replaysOpen }
+        onESC { close demo ; open main }
+
+        itemDef {
+            name "replays"
+            rect -2000 -1000 4640 2480
+            type ITEM_TYPE_OWNERDRAW
+            visible MENU_TRUE
+            ownerdraw 603
+        }
+    }
+}

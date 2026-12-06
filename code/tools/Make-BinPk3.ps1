@@ -19,27 +19,44 @@ if (-not (Test-Path $baseq3)) {
 $mutex = New-Object System.Threading.Mutex($false, "Global\IobinPk3Build")
 $mutex.WaitOne() | Out-Null
 try {
-    Push-Location $baseq3
-
-    $dlls = Get-ChildItem -Filter "*.dll" -File
+    $dlls = @(Get-ChildItem -Path $baseq3 -Filter "*.dll" -File)
     if ($dlls.Count -eq 0) {
         Write-Host "No DLLs found in $baseq3; skipping iobin pk3 creation"
-        Pop-Location
         exit 0
     }
 
-    $pk3Name = "iobin.pk3"
-    $zipName = "iobin.zip"
+    $scriptDir = Split-Path -Parent $MyInvocation.MyCommand.Path
+    $repoRoot = (Resolve-Path (Join-Path $scriptDir "..\..")).Path
+    $menuRoot = Join-Path $repoRoot "ui\qlguard"
+    $menuFiles = @()
+    if (Test-Path $menuRoot) {
+        $menuFiles = @(Get-ChildItem -Path $menuRoot -Recurse -File)
+    }
 
-    if (Test-Path $pk3Name) { Remove-Item $pk3Name -Force }
-    if (Test-Path $zipName) { Remove-Item $zipName -Force }
+    $pk3Path = Join-Path $baseq3 "iobin.pk3"
+    if (Test-Path $pk3Path) { Remove-Item $pk3Path -Force }
 
-    Compress-Archive -Path $dlls.FullName -DestinationPath $zipName
-    Rename-Item $zipName $pk3Name -Force
+    Add-Type -AssemblyName System.IO.Compression.FileSystem
+    $zip = [System.IO.Compression.ZipFile]::Open($pk3Path, 'Create')
+    try {
+        foreach ($dll in $dlls) {
+            [System.IO.Compression.ZipFileExtensions]::CreateEntryFromFile(
+                $zip, $dll.FullName, $dll.Name,
+                [System.IO.Compression.CompressionLevel]::Optimal
+            ) | Out-Null
+        }
+        foreach ($menu in $menuFiles) {
+            $relative = $menu.FullName.Substring($menuRoot.Length + 1).Replace('\', '/')
+            [System.IO.Compression.ZipFileExtensions]::CreateEntryFromFile(
+                $zip, $menu.FullName, "ui/qlguard/$relative",
+                [System.IO.Compression.CompressionLevel]::Optimal
+            ) | Out-Null
+        }
+    } finally {
+        $zip.Dispose()
+    }
 
-    Write-Host "$pk3Name created with $($dlls.Count) DLL(s)"
-
-    Pop-Location
+    Write-Host "iobin.pk3 created with $($dlls.Count) DLL(s) and $($menuFiles.Count) QLGuard UI file(s)"
 } finally {
     $mutex.ReleaseMutex()
 }

@@ -1,0 +1,191 @@
+// SPDX-License-Identifier: GPL-2.0-or-later
+// Minimal menu containers for the C-implemented Sevenduce UI.
+// This file intentionally contains no Quake Live art or text assets.
+
+#include "ui/menudef.h"
+
+{
+    assetGlobalDef {
+        font "fonts/font" 16
+        smallFont "fonts/smallfont" 12
+        bigFont "fonts/bigfont" 20
+        cursor "ui/assets/3_cursor3"
+        gradientBar "ui/assets/gradientbar2.tga"
+        itemFocusSound "sound/misc/menu2.wav"
+        fadeClamp 1.0
+        fadeCycle 1
+        fadeAmount 0.1
+        shadowColor 0.1 0.1 0.1 0.25
+    }
+
+    menuDef {
+        name "main"
+        rect 0 0 640 480
+        fullScreen MENU_TRUE
+        popup
+        visible MENU_TRUE
+        onOpen { uiScript stopRefresh ; uiScript loadGameInfo ; uiScript homeOpen }
+        onESC { uiScript homeEscape }
+
+        itemDef {
+            name "home"
+            rect -2000 -1000 4640 2480
+            type ITEM_TYPE_OWNERDRAW
+            visible MENU_TRUE
+            ownerdraw 602
+        }
+    }
+
+    menuDef {
+        name "startmatch"
+        rect 0 0 640 480
+        fullScreen MENU_TRUE
+        popup
+        onOpen { uiScript startMatchOpen }
+        onESC { close startmatch ; open main }
+
+        itemDef {
+            name "startmatch"
+            rect -2000 -1000 4640 2480
+            type ITEM_TYPE_OWNERDRAW
+            visible MENU_TRUE
+            ownerdraw 600
+        }
+    }
+
+    menuDef {
+        name "settings"
+        rect 0 0 640 480
+        fullScreen MENU_TRUE
+        popup
+        onOpen { uiScript settingsOpen }
+        onESC { uiScript settingsClose }
+
+        itemDef {
+            name "settings"
+            rect -2000 -1000 4640 2480
+            type ITEM_TYPE_OWNERDRAW
+            visible MENU_TRUE
+            ownerdraw 601
+        }
+    }
+
+    menuDef {
+        name "settings_ingame"
+        rect 0 0 640 480
+        fullScreen MENU_TRUE
+        popup
+        onOpen { uiScript settingsOpen }
+        onESC { uiScript settingsClose }
+
+        itemDef {
+            name "settings"
+            rect -2000 -1000 4640 2480
+            type ITEM_TYPE_OWNERDRAW
+            visible MENU_TRUE
+            ownerdraw 601
+        }
+    }
+
+    menuDef {
+        name "training"
+        rect 0 0 640 480
+        fullScreen MENU_TRUE
+        popup
+        onOpen { uiScript trainingOpen }
+        onESC { close training ; open main }
+
+        itemDef {
+            name "training"
+            rect -2000 -1000 4640 2480
+            type ITEM_TYPE_OWNERDRAW
+            visible MENU_TRUE
+            ownerdraw 604
+        }
+    }
+
+    menuDef {
+        name "browser"
+        rect 0 0 640 480
+        fullScreen MENU_TRUE
+        popup
+        onOpen { uiScript browserOpen }
+        onESC { close browser ; open main }
+
+        itemDef {
+            name "browser"
+            rect -2000 -1000 4640 2480
+            type ITEM_TYPE_OWNERDRAW
+            visible MENU_TRUE
+            ownerdraw 605
+        }
+    }
+
+    menuDef {
+        name "stats"
+        rect 0 0 640 480
+        fullScreen MENU_TRUE
+        popup
+        onOpen { uiScript statsOpen }
+        onESC { close stats ; open main }
+
+        itemDef {
+            name "stats"
+            rect -2000 -1000 4640 2480
+            type ITEM_TYPE_OWNERDRAW
+            visible MENU_TRUE
+            ownerdraw 606
+        }
+    }
+
+    menuDef {
+        name "matches"
+        rect 0 0 640 480
+        fullScreen MENU_TRUE
+        popup
+        onOpen { uiScript matchesOpen }
+        onESC { close matches ; open main }
+
+        itemDef {
+            name "matches"
+            rect -2000 -1000 4640 2480
+            type ITEM_TYPE_OWNERDRAW
+            visible MENU_TRUE
+            ownerdraw 607
+        }
+    }
+
+    menuDef {
+        name "legal"
+        rect 0 0 640 480
+        fullScreen MENU_TRUE
+        popup
+        onOpen { uiScript legalOpen }
+        onESC { close legal ; open main }
+
+        itemDef {
+            name "legal"
+            rect -2000 -1000 4640 2480
+            type ITEM_TYPE_OWNERDRAW
+            visible MENU_TRUE
+            ownerdraw 608
+        }
+    }
+
+    menuDef {
+        name "hudeditor"
+        rect 0 0 640 480
+        fullScreen MENU_TRUE
+        popup
+        onOpen { uiScript hudEditorOpen }
+        onESC { uiScript hudEditorEscape }
+
+        itemDef {
+            name "hudeditor"
+            rect -2000 -1000 4640 2480
+            type ITEM_TYPE_OWNERDRAW
+            visible MENU_TRUE
+            ownerdraw 609
+        }
+    }
+}

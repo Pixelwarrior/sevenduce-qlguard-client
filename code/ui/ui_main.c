@@ -761,16 +761,31 @@ void UI_ParseMenu(const char* menuFile) {
     trap_PC_FreeSource(handle);
 }
 
+static qboolean UI_FileExists(const char* file) {
+    fileHandle_t handle = 0;
+    int length = trap_FS_FOpenFile(file, &handle, FS_READ);
+
+    if (handle) {
+        trap_FS_FCloseFile(handle);
+    }
+    return (qboolean)(length > 0);
+}
+
 static const char* UI_MenuFile(const char* file) {
-    static const char* const replaced[][2] = {
-        {"ui/main.menu", "ui/ioql/main.menu"},
-        {"ui/demo.menu", "ui/ioql/demo.menu"},
+    static const char* const replaced[][3] = {
+        {"ui/main.menu", "ui/qlguard/main.menu", "ui/ioql/main.menu"},
+        {"ui/demo.menu", "ui/qlguard/demo.menu", "ui/ioql/demo.menu"},
     };
-    int i;
+    int i, replacement;
 
     for (i = 0; i < (int)ARRAY_LEN(replaced); i++) {
         if (!Q_stricmp(file, replaced[i][0])) {
-            return replaced[i][1];
+            for (replacement = 1; replacement < (int)ARRAY_LEN(replaced[i]); replacement++) {
+                if (UI_FileExists(replaced[i][replacement])) {
+                    return replaced[i][replacement];
+                }
+            }
+            return file;
         }
     }
     return file;
@@ -4991,7 +5006,9 @@ void _UI_Init(qboolean inGameLoad) {
 
     UI_LoadMenus(menuSet, qtrue);
     UI_LoadMenus("ui/ingame.txt", qfalse);
-    Menus_Extend("ui/ioql/ingame_admin.menu");
+    if (UI_FileExists("ui/ioql/ingame_admin.menu")) {
+        Menus_Extend("ui/ioql/ingame_admin.menu");
+    }
     UI_IngameTeamChoice();
 
     Menus_CloseAll();
@@ -5135,10 +5152,15 @@ void _UI_SetActiveMenu(uiMenuCommand_t menu) {
                 uiInfo.currentCrosshair = (int)trap_Cvar_VariableValue("cg_drawCrosshair");
 
                 Menus_CloseAll();
-                if (inMatch && !Menus_FindByName("settings_ingame")) {
+                if (inMatch && !Menus_FindByName("settings_ingame") &&
+                    UI_FileExists("ui/ioql/settings_ingame.menu")) {
                     UI_ParseMenu("ui/ioql/settings_ingame.menu");
                 }
-                Menus_ActivateByName(inMatch ? "settings_ingame" : "settings");
+                if (Menus_FindByName(inMatch ? "settings_ingame" : "settings")) {
+                    Menus_ActivateByName(inMatch ? "settings_ingame" : "settings");
+                } else {
+                    Menus_ActivateByName(inMatch ? "ingame_options" : "main_options");
+                }
                 return;
             }
             case UIMENU_HOME:

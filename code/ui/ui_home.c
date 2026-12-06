@@ -637,7 +637,7 @@ static const hmItem_t hmMenus[HM_NUM_MENUS][HM_MAX_ITEMS] = {
 
 #define HM_GRADIENT_SIDE 256
 #define HM_GRADIENT_CACHE 16
-#define HM_OWN_BACKGROUND "ui/assets/backscreen_classic.jpg"
+#define HM_OWN_BACKGROUND "ui/assets/backscreen_smoke.jpg"
 
 static struct {
     qboolean loaded;

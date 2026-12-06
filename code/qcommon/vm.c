@@ -122,10 +122,13 @@ vm_t* VM_Create(const char* module, intptr_t (*systemCalls)(intptr_t*)) {
     if (!vm->dllHandle || !vm->entryPoint) {
         Com_Error(ERR_FATAL,
             "VM_Create: failed to load '%s'.\n"
-            "Your antivirus may have quarantined this file, or a cloud-synced folder such as "
-            "OneDrive or Dropbox may have left it incomplete. Restore the file, add the "
-            "ioquakelive folder as an antivirus exclusion, and install the game outside any "
-            "synced folder.",
+            "A security product or cloud-synced folder may have blocked or left it incomplete. "
+            "Do not disable protection, restore a quarantined file, or add an exclusion. Verify "
+            "the release hashes. If security software detected the file, use its official "
+            "false-positive review process and wait for a clean determination for that exact "
+            "SHA-256, or use a replacement build with a different SHA-256 that carries a valid "
+            "trusted Authenticode signature and is not detected by up-to-date Microsoft Defender. "
+            "If there was no security detection, reinstall outside any synced folder.",
             dllPath);
     }
 
